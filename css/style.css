@@ -1,0 +1,130 @@
+/* ========= VARIABLES EDITABLES (colores y fuentes) ========= */
+:root{
+  --bg:#0c0a08;       /* fondo general */
+  --accent:#8f1d1d;   /* rojo de títulos y selección */
+  --amber:#b57a2b;    /* ámbar sucio al pasar el cursor */
+  --light:#d9cfa4;    /* luz de los pasillos */
+  --lime:#6f7d3a;     /* cámara seleccionada en el mapa */
+  --pix:'Press Start 2P','VT323','Courier New',monospace;  /* fuente retro/pixel */
+  --ink:#ece5d2;      /* texto hueso claro, legible sobre el fondo */
+  --font:'Courier New',monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--ink);font-family:var(--font);height:100vh;display:grid;place-items:center;overflow:hidden}
+#game{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;background:#0c0a08;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.screen.on{display:flex}
+#play.on{display:block}
+h1{margin:0 0 6px;font:clamp(16px,3.6vw,42px)/1.5 var(--pix);color:#cf4a30;text-shadow:2px 2px 0 #000;position:relative;z-index:2}
+h2,h3{margin:4px 0;font-family:var(--pix);font-weight:normal}
+h2{font-size:clamp(14px,2vw,22px)} h3{font-size:12px}
+
+/* ----- Botones secos: borde recto, cambio en pasos y sombra dura al pasar el cursor ----- */
+button{font:11px var(--pix);letter-spacing:1px;color:#ddd;background:rgba(255,255,255,.03);border:1px solid #555;border-radius:0;padding:10px 16px;cursor:pointer;transition:color .08s steps(2),border-color .08s steps(2),background .08s steps(2)}
+button:hover{color:#f1ead9;border-color:var(--amber);background:#2a2116;box-shadow:2px 2px 0 #000;text-shadow:none}
+select{font:inherit;background:#14110d;color:var(--ink);border:1px solid #555;padding:4px}
+label{display:grid;grid-template-columns:130px 1fr 34px;gap:8px;align-items:center;text-align:left;font-size:13px}
+#plush-picks{display:flex;gap:14px}
+#plush-picks label{display:flex}
+
+/* ----- Menú principal ----- */
+.row{display:flex;gap:10px;position:relative;z-index:2}
+#nights{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:80%;position:relative;z-index:2}
+.chip.sel{color:#f1ead9;border-color:var(--accent);background:#3a1210;box-shadow:2px 2px 0 #000}  /* noche seleccionada */
+.chip.sel::before{content:'▶ ';color:var(--amber)}
+.main{font-size:16px;padding:12px 40px;border-color:var(--accent);position:relative;z-index:2}
+#menu-ghost{position:absolute;right:6%;bottom:0;height:88%;animation:ghost 5s steps(1) infinite}  /* silueta de fondo */
+#menu-ghost svg{height:100%;filter:brightness(.2)}
+.flicker{animation:flicker 3.5s steps(1) infinite}
+@keyframes flicker{0%,18%,22%,62%,64%,100%{opacity:1}20%,63%{opacity:.2}21%{opacity:.7}}
+@keyframes ghost{0%,18%,22%,100%{opacity:.4}20%{opacity:.1}}
+
+/* ----- Estática animada y viñeta (capas globales) ----- */
+.noise{position:absolute;inset:-50%;z-index:60;pointer-events:none;opacity:.08;animation:noise .4s steps(4) infinite;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+#game[data-s=menu] .noise{opacity:.08}  /* más estática en el menú */
+@keyframes noise{0%{transform:translate(0,0)}25%{transform:translate(-8%,6%)}50%{transform:translate(5%,-9%)}75%{transform:translate(-6%,-4%)}100%{transform:translate(7%,8%)}}
+.vignette{position:absolute;inset:0;z-index:61;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(7,5,3,.32) 100%)}  /* vi�eta suave: no tapa el texto de la interfaz */
+
+/* ----- Oficina ----- */
+#office{position:absolute;inset:0;background:#14110d}
+#office.dark{filter:brightness(.25)}
+#hud{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;z-index:35;font-size:clamp(12px,1.6vw,22px)}
+/* ----- Pared, hueco del pasillo y compuerta metálica -----
+   .doorway = hueco exacto (overflow:hidden); su borde es el marco de la pared, así la puerta baja por detrás
+   del marco y, abierta (translateY(-100%)), queda totalmente oculta bajo el dintel. */
+.wall{position:absolute;top:0;bottom:0;width:21%;z-index:5;background:repeating-linear-gradient(90deg,#2a241c 0 38px,#1c1813 38px 40px);box-shadow:inset 0 -30px 40px #000a}
+.wall.l{left:0;border-right:5px solid #0e0c09} .wall.r{right:0;border-left:5px solid #0e0c09}
+.doorway{position:absolute;top:8%;width:17%;height:58%;overflow:hidden;background:#000;z-index:8;border:9px solid #3a342c;border-top-width:14px;box-shadow:0 0 0 3px #0e0c09,inset 0 0 26px #000}
+#doorway-l{left:2%} #doorway-r{right:2%}
+.hall{position:absolute;inset:0;background:#000;display:grid;place-items:center;overflow:hidden}
+.hall svg{height:94%;max-width:100%}
+.hall.lit{background:var(--light)}
+.door{position:absolute;inset:0;z-index:2;transform:translateY(-100%);transition:transform .15s steps(3);  /* abrir: mecánico, en 3 pasos */
+  background:
+    radial-gradient(circle at 9px 9px,#a39a88 2.5px,transparent 3.5px) 0 0/100% 25%,                                  /* remaches */
+    radial-gradient(circle at calc(100% - 9px) 9px,#a39a88 2.5px,transparent 3.5px) 0 0/100% 25%,
+    radial-gradient(circle at 9px calc(100% - 9px),#a39a88 2.5px,transparent 3.5px) 0 0/100% 25%,
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#a39a88 2.5px,transparent 3.5px) 0 0/100% 25%,
+    repeating-linear-gradient(180deg,#565049 0 calc(25% - 4px),#1f1b17 calc(25% - 4px) 25%);                          /* paneles */
+  box-shadow:inset 0 0 0 3px #12100d,inset 0 -10px 14px #000a}
+.door::after{content:'';position:absolute;left:0;right:0;bottom:0;height:9%;border-top:3px solid #000;background:repeating-linear-gradient(-45deg,#b08a2e 0 10px,#15120f 10px 20px)}  /* franja de precaución */
+.door.closed{transform:none;animation:slam .2s steps(3)}   /* cerrar: seco, en 3 pasos */
+@keyframes slam{0%{transform:translateY(-100%)}66%{transform:translateY(0)}100%{transform:translateY(0)}}
+.pad{position:absolute;top:68%;display:flex;flex-direction:column;gap:6px;z-index:20}
+.pad button{font-size:9px;padding:6px 10px}
+.pad.l{left:1%} .pad.r{right:1%}
+#desk{position:absolute;left:0;right:0;bottom:0;height:115px;background:#211811;border-top:4px solid #3d2c1f;z-index:12}
+#red-btn{position:absolute;left:calc(55% + 112px);bottom:122px;width:46px;height:46px;border-radius:50%;background:#8c1f1f;border:4px solid #2a0b0b;box-shadow:inset 0 -6px 0 #4a0f0f;z-index:16;padding:0}
+#cam-toggle{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:40;width:40%}
+#toast{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:50;background:#000c;padding:6px 14px;display:none}
+#toast.on{display:block}
+.face{display:block;filter:drop-shadow(0 0 6px #000)}
+
+/* ----- Ventilador SVG: las aspas giran solo con #fan.spin; al apagar se quedan quietas y visibles ----- */
+#fan{position:absolute;left:55%;bottom:115px;width:90px;height:117px;z-index:16;cursor:pointer}
+#fan svg{width:100%;height:100%;overflow:visible}
+.blades{transform-box:fill-box;transform-origin:center;animation:spin .15s linear infinite;animation-play-state:paused}
+#fan.spin .blades{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ----- Golden Freddy sentado en la oficina (detrás del escritorio) ----- */
+#gold{position:absolute;left:42%;top:10%;height:62%;display:none;z-index:11}
+#gold.on{display:block}
+#gold svg{height:100%}
+
+/* ----- Monitor de cámaras ----- */
+#monitor{position:absolute;inset:0 0 44px 0;background:#0c100c;z-index:30;display:none;overflow:hidden}
+#monitor.on{display:block}
+#monitor::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0004 0 2px,transparent 2px 4px);pointer-events:none}
+#cam-view{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3%}
+.cam-name{position:absolute;top:34px;left:18px;font:clamp(14px,2.4vw,30px) var(--pix);color:#fff;text-shadow:0 0 8px #000}  /* nombre de la sala */
+.ca{height:70%;text-align:center;font-size:12px;color:#a8b992}
+.ca svg,.poster svg{height:100%}
+.msg{font:clamp(14px,2vw,26px) var(--pix);color:#a8b992}
+.poster{position:absolute;left:10%;top:28%;height:38%;opacity:.8;border:3px solid #93a37f;padding:4px}
+
+/* ----- Plano de cámaras (esquina inferior derecha): líneas blancas sobre fondo oscuro semitransparente ----- */
+#cam-map{position:absolute;right:10px;bottom:10px;z-index:2;width:min(34%,330px);background:rgba(0,0,0,.55);border:1px solid #fff4;padding:4px}
+#cam-map svg{display:block;width:100%}
+#cam-map .room,#cam-map .you{fill:none;stroke:#fff;stroke-width:2.5}
+#cam-map .ln{fill:none;stroke:#fff;stroke-width:2}
+#cam-map text{font:13px var(--pix);fill:#fff;text-anchor:middle}
+.cm{cursor:pointer}
+.cm rect{fill:#3b3b3b;stroke:#fff;stroke-width:3}
+.cm.sel rect{fill:var(--lime)}  /* cámara seleccionada */
+
+/* ----- Jumpscare a pantalla completa con sacudida ----- */
+#jump{position:absolute;inset:0;z-index:70;display:none;place-items:center;background:#000}
+#jump.on{display:grid}
+#jump svg{height:96%;animation:shake .07s infinite;filter:none}
+/* Aberración cromática mínima solo en peligro: apagón, Golden en oficina o susto */
+#office.dark svg,#office.dark img,#gold.on svg,#gold.on img,#jump.on svg,#jump.on img{filter:drop-shadow(1px 0 0 #a32222) drop-shadow(-1px 0 0 #1f7a73)}
+@keyframes shake{0%{transform:translate(-16px,8px) scale(1.2) rotate(-3deg)}50%{transform:translate(14px,-10px) scale(1.35) rotate(3deg)}100%{transform:translate(-10px,-6px) scale(1.25)}}
+
+/* ----- Pausa y menú de teclas (capas sobre cualquier pantalla) ----- */
+.ov{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.86);text-align:center}
+.ov.on{display:flex}
+.kr{display:grid;grid-template-columns:1fr 90px 90px;gap:8px;align-items:center;text-align:left;font-size:13px;width:min(520px,80%)}
+.kr button{padding:6px 8px;font-size:10px}
+#keys-msg{min-height:1.2em;margin:0;color:var(--amber);font-size:12px}

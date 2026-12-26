@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinco Noches en la Pizzería Fiesta</title>
+<!-- Fuente pixel (necesita internet; sin conexión se usa Courier New) -->
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/plushies.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game" data-s="menu">
+
+  <!-- MENÚ PRINCIPAL: título parpadeante, silueta de fondo y selector de noche (se rellena desde game.js) -->
+  <section id="menu" class="screen on">
+    <div id="menu-ghost"></div>
+    <h1 class="flicker">Cinco Noches en la<br>Pizzería Fiesta</h1>
+    <div id="nights"></div>
+    <button id="b-play" class="main">▶ JUGAR</button>
+    <div class="row">
+      <button data-go="custom-screen">Personalización</button>
+      <button data-go="config">Configuración</button>
+      <button id="b-mkeys">Controles / Teclas</button>
+    </div>
+  </section>
+
+  <!-- PERSONALIZACIÓN: IA 0-20 y peluches -->
+  <section id="custom-screen" class="screen">
+    <h2>Personalización</h2>
+    <div id="ai-sliders"></div>
+    <h3>Peluches del escritorio</h3>
+    <div id="plush-picks"></div>
+    <button data-go="menu">Volver</button>
+  </section>
+
+  <!-- CONFIGURACIÓN -->
+  <section id="config" class="screen">
+    <h2>Configuración</h2>
+    <label>General <input type="range" id="vol-master" min="0" max="100"></label>
+    <label>Efectos <input type="range" id="vol-sfx" min="0" max="100"></label>
+    <label>Peluches <input type="range" id="vol-plush" min="0" max="100"></label>
+    <label>Botón rojo
+      <select id="red-mode">
+        <option value="surrender">Rendirse</option>
+        <option value="instant">Terminar noche al instante</option>
+        <option value="test">Modo prueba</option>
+      </select>
+    </label>
+    <button id="btn-fs">Pantalla completa</button>
+    <button data-go="menu">Volver</button>
+  </section>
+
+  <!-- OFICINA -->
+  <section id="play" class="screen">
+    <div id="office">
+      <div id="hud"><span id="h-time"></span><span id="h-night"></span><span id="h-bat"></span><span id="h-use"></span></div>
+      <div class="wall l"></div><div class="wall r"></div>
+      <!-- Cada puerta vive dentro de su hueco (.doorway, overflow:hidden): baja desde detrás del marco de la pared -->
+      <div class="doorway" id="doorway-l"><div id="hall-l" class="hall"></div><div id="door-l" class="door"></div></div>
+      <div class="doorway" id="doorway-r"><div id="hall-r" class="hall"></div><div id="door-r" class="door"></div></div>
+      <div class="pad l"><button id="b-door-l">Puerta</button><button id="b-light-l">Luz</button></div>
+      <div class="pad r"><button id="b-door-r">Puerta</button><button id="b-light-r">Luz</button></div>
+      <div id="gold"></div>
+      <div id="desk"></div>
+      <div id="desk-plushies"></div>
+
+      <!-- Ventilador de escritorio: base, cuello, rejilla y 4 aspas (.blades gira con CSS cuando #fan tiene la clase "spin") -->
+      <div id="fan" title="Ventilador">
+        <svg viewBox="0 0 100 130">
+          <ellipse cx="50" cy="123" rx="32" ry="7" fill="#2b2b2b" stroke="#777"/>
+          <rect x="43" y="86" width="14" height="36" rx="3" fill="#5a5f66" stroke="#999"/>
+          <circle cx="50" cy="48" r="42" fill="#111" stroke="#9aa0a8" stroke-width="3"/>
+          <g class="blades" fill="#c3c9d2" stroke="#6b7078">
+            <path d="M50 48C33 33 36 10 50 11C64 10 67 33 50 48Z"/>
+            <path d="M50 48C33 33 36 10 50 11C64 10 67 33 50 48Z" transform="rotate(90 50 48)"/>
+            <path d="M50 48C33 33 36 10 50 11C64 10 67 33 50 48Z" transform="rotate(180 50 48)"/>
+            <path d="M50 48C33 33 36 10 50 11C64 10 67 33 50 48Z" transform="rotate(270 50 48)"/>
+          </g>
+          <circle cx="50" cy="48" r="7" fill="#444" stroke="#aaa"/>
+          <g fill="none" stroke="#a7adb6" stroke-width="1.5">
+            <circle cx="50" cy="48" r="14"/><circle cx="50" cy="48" r="28"/>
+            <path d="M50 6V90M8 48H92M20 18L80 78M80 18L20 78"/>
+          </g>
+        </svg>
+      </div>
+
+      <button id="red-btn" title="Botón rojo"></button>
+      <button id="cam-toggle">▲ CÁMARAS</button>
+      <div id="monitor"><div id="cam-view"></div><div id="cam-map"></div></div>
+      <div id="toast"></div>
+    </div>
+  </section>
+
+  <section id="over" class="screen">
+    <h2>GAME OVER</h2><p id="over-msg"></p>
+    <button id="b-retry">Reintentar</button><button data-go="menu">Menú</button>
+  </section>
+
+  <section id="win" class="screen">
+    <h2>6:00 AM</h2><p id="win-msg"></p>
+    <button id="b-next">Siguiente noche</button><button data-go="menu">Menú</button>
+  </section>
+
+  <!-- PAUSA (se superpone a la oficina) -->
+  <div id="pause" class="ov">
+    <h2>PAUSA</h2>
+    <button id="b-resume">Reanudar</button>
+    <button id="b-pkeys">Controles / Teclas</button>
+    <button id="b-quit">Salir al menú</button>
+  </div>
+
+  <!-- CONTROLES / TECLAS (se abre desde el menú principal y desde la pausa) -->
+  <div id="keys" class="ov">
+    <h2>Controles / Teclas</h2>
+    <div id="keys-list"></div>
+    <p id="keys-msg"></p>
+    <div class="row"><button id="b-kreset">Restaurar por defecto</button><button id="b-kback">Volver</button></div>
+  </div>
+
+  <!-- Capas globales: jumpscare a pantalla completa, estática animada y viñeta -->
+  <div id="jump"></div>
+  <div class="noise"></div>
+  <div class="vignette"></div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/plushies.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
